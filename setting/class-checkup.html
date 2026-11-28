@@ -521,6 +521,7 @@ import { app, db } from "../assets/js/firebase-config.js";
         let currentDetailClassId = null;
         let manualSalaryTriggerClassId = null;
         let detailEditEnabled = false;
+        let detailEditBaseline = null;
         let detailCommentsState = [];
         let commentEditId = "";
         let commentIdSeed = 0;
@@ -926,6 +927,26 @@ import { app, db } from "../assets/js/firebase-config.js";
             return c && c.sourceCollection ? c.sourceCollection : CLASS_SOURCE_PLANNING;
         }
 
+        // Identity is the Firestore document id (unique). `c.id` may be a legacy
+        // field that is not unique across documents, so never key lookups on it.
+        function findClassById(classId) {
+            if (!classId) return null;
+            return classesState.find((c) => c.docId === classId || c.id === classId) || null;
+        }
+
+        function findClassIndexById(classId) {
+            if (!classId) return -1;
+            return classesState.findIndex((c) => c.docId === classId || c.id === classId);
+        }
+
+        // Single source of truth for date writes. Firestore documents in this
+        // project historically used three different keys; always write all three
+        // so every reader (checkup, detail, planning, management) agrees.
+        function buildDatePatch(dateStr) {
+            const value = String(dateStr || "");
+            return { date: value, start_date: value, startDate: value };
+        }
+
         function getCalCardClass(status) {
             const map = {
                 Soon: "cal-card-soon",
@@ -1150,7 +1171,7 @@ import { app, db } from "../assets/js/firebase-config.js";
 
         async function persistCommentChanges() {
             if (!currentDetailClassId) return;
-            const idx = classesState.findIndex(c => c.id === currentDetailClassId);
+            const idx = findClassIndexById(currentDetailClassId);
             if (idx < 0) return;
             const selected = classesState[idx];
             const comments = getCommentsFromEditor();
@@ -1162,11 +1183,14 @@ import { app, db } from "../assets/js/firebase-config.js";
                     comment: commentText,
                     updatedAt: serverTimestamp()
                 });
-                classesState[idx] = {
-                    ...selected,
-                    comments,
-                    comment: commentText
-                };
+                const mergedIdx = findClassIndexById(selected.docId);
+                if (mergedIdx >= 0) {
+                    classesState[mergedIdx] = {
+                        ...classesState[mergedIdx],
+                        comments,
+                        comment: commentText
+                    };
+                }
             } catch (e) {
                 showToast("Gagal menyimpan komentar", "error");
             }
@@ -1916,8 +1940,31 @@ import { app, db } from "../assets/js/firebase-config.js";
             });
         }
 
+        function readDetailFieldValues() {
+            return {
+                name: (document.getElementById("editClassName")?.value || "").trim(),
+                status: (document.getElementById("editStatus")?.value || "").trim(),
+                paymentStatus: (document.getElementById("editPaymentStatus")?.value || "").trim(),
+                startDate: (document.getElementById("editStartDate")?.value || "").trim(),
+                startTime: (document.getElementById("editStartTime")?.value || "").trim(),
+                location: (document.getElementById("editLocation")?.value || "").trim(),
+                type: (document.getElementById("editType")?.value || "Offline").trim(),
+                mentorName: (document.getElementById("editMentorName")?.value || "").trim(),
+                supervisors: getSelectedUsersFromMultiSelect("editSupervisorUsers"),
+                admins: getSelectedUsersFromMultiSelect("editAdminUsers"),
+                treasurers: getSelectedUsersFromMultiSelect("editTreasurerUsers"),
+                classLinks: getClassLinksFromEditor(),
+                meetingDone: parseInt(document.getElementById("editMeetingDone")?.value || "0", 10) || 0,
+                meetingTotal: parseInt(document.getElementById("editMeetingTotal")?.value || "0", 10) || 0
+            };
+        }
+
         function setDetailEditMode(enabled) {
             detailEditEnabled = enabled;
+            // Snapshot the form when edit mode starts. Save only sends fields the
+            // user actually changed, so a stale tab can never overwrite a newer
+            // value written by someone else.
+            detailEditBaseline = enabled ? readDetailFieldValues() : null;
             const inputIds = [
                 "editClassName",
                 "editStatus",
@@ -1958,9 +2005,9 @@ import { app, db } from "../assets/js/firebase-config.js";
         function openDetailModal(classId) {
             const modal = document.getElementById("classDetailModal");
             if (!modal) return;
-            const c = classesState.find(item => item.id === classId);
+            const c = findClassById(classId);
             if (!c) return;
-            currentDetailClassId = c.id;
+            currentDetailClassId = c.docId || c.id;
             const subEl = document.getElementById("detailSubtitle");
             const nameEl = document.getElementById("editClassName");
             const statusEl = document.getElementById("editStatus");
@@ -2028,7 +2075,7 @@ import { app, db } from "../assets/js/firebase-config.js";
             const publishedDetail = document.getElementById("salaryPublishedDetail");
             const expenseLink = document.getElementById("salaryExpenseLink");
             if (!section) return;
-            const isSalaryVisible = shouldShowSalarySection(c.status, c.id);
+            const isSalaryVisible = shouldShowSalarySection(c.status, c.docId || c.id);
             if (!isSalaryVisible) {
                 section.classList.add("hidden");
                 return;
@@ -2084,7 +2131,7 @@ import { app, db } from "../assets/js/firebase-config.js";
 
         function triggerManualSalaryFromModal() {
             if (!currentDetailClassId) return;
-            const idx = classesState.findIndex(c => c.id === currentDetailClassId);
+            const idx = findClassIndexById(currentDetailClassId);
             if (idx < 0) return;
             manualSalaryTriggerClassId = currentDetailClassId;
             renderSalarySection(classesState[idx]);
@@ -2135,7 +2182,7 @@ import { app, db } from "../assets/js/firebase-config.js";
 
         async function publishSalaryToExpenses() {
             if (!currentDetailClassId) return;
-            const idx = classesState.findIndex(c => c.id === currentDetailClassId);
+            const idx = findClassIndexById(currentDetailClassId);
             if (idx < 0) return;
             const c = classesState[idx];
             if (c.salaryExpenseId) {
@@ -2250,7 +2297,7 @@ import { app, db } from "../assets/js/firebase-config.js";
 
         async function undoSalaryPublish() {
             if (!currentDetailClassId) return;
-            const idx = classesState.findIndex(c => c.id === currentDetailClassId);
+            const idx = findClassIndexById(currentDetailClassId);
             if (idx < 0) return;
             const c = classesState[idx];
             if (!c.salaryExpenseId) {
@@ -2326,32 +2373,34 @@ import { app, db } from "../assets/js/firebase-config.js";
 
         async function saveDetailChanges() {
             if (!currentDetailClassId) return;
-            const idx = classesState.findIndex(c => c.id === currentDetailClassId);
+            const idx = findClassIndexById(currentDetailClassId);
             if (idx < 0) return;
             const selected = classesState[idx];
             const btnSave = document.getElementById("btnSaveDetailEdit");
-            const name = (document.getElementById("editClassName")?.value || "").trim();
+            const next = readDetailFieldValues();
+            const name = next.name;
             if (!name) {
                 showToast("Nama kelas wajib diisi", "error");
                 return;
             }
-            const status = (document.getElementById("editStatus")?.value || "Soon").trim();
-            const paymentStatus = (document.getElementById("editPaymentStatus")?.value || "").trim();
-            const startDate = (document.getElementById("editStartDate")?.value || "").trim();
-            const startTime = (document.getElementById("editStartTime")?.value || "").trim();
-            const location = (document.getElementById("editLocation")?.value || "").trim();
-            const type = (document.getElementById("editType")?.value || "Offline").trim();
-            const mentorName = (document.getElementById("editMentorName")?.value || "").trim();
+const status = next.status || "Soon";
+            const paymentStatus = next.paymentStatus || "";
+            const startDate = next.startDate;
+            const startTime = next.startTime;
+            const location = next.location;
+            const type = next.type || "Offline";
+            const mentorName = next.mentorName;
             const mentors = buildMentorArrayFromName(mentorName);
-            const supervisors = getSelectedUsersFromMultiSelect("editSupervisorUsers");
-            const admins = getSelectedUsersFromMultiSelect("editAdminUsers");
-            const treasurers = getSelectedUsersFromMultiSelect("editTreasurerUsers");
+            const supervisors = next.supervisors;
+            const admins = next.admins;
+            const treasurers = next.treasurers;
             const supervisor = supervisors.length ? supervisors[0] : { uid: "", name: "", photo: "" };
-            const classLinks = getClassLinksFromEditor();
+            const classLinks = next.classLinks;
             const waGroupLink = (classLinks.find((item) => item.type === "wa_group") || {}).url || "";
             const videoClassLink = (classLinks.find((item) => item.type === "video_class") || {}).url || "";
-            const meetingDone = parseInt(document.getElementById("editMeetingDone")?.value || "0", 10) || 0;
-            const meetingTotal = parseInt(document.getElementById("editMeetingTotal")?.value || "0", 10) || 0;
+            const meetingDone = next.meetingDone;
+            const meetingTotal = next.meetingTotal;
+            const baseline = detailEditBaseline || readDetailFieldValues();
             commitPendingCommentEdit();
             const comments = getCommentsFromEditor();
             const comment = comments.map((item) => item.text).join("\n");
@@ -2361,6 +2410,75 @@ import { app, db } from "../assets/js/firebase-config.js";
                 showToast("Meeting selesai! Status otomatis diubah ke Graduate", "success");
             }
             const finalStatus = (document.getElementById("editStatus")?.value || "Soon").trim();
+            const patch = {};
+            const valueChanged = (key, value) => String(baseline[key] ?? "") !== String(value ?? "");
+            const listChanged = (key, value) => JSON.stringify(baseline[key] || []) !== JSON.stringify(value || []);
+            if (valueChanged("name", name)) {
+                patch.name = name;
+                patch.class_name = name;
+            }
+            if (valueChanged("status", finalStatus)) {
+                patch.status = finalStatus;
+                patch.class_status = finalStatus;
+            }
+            if (valueChanged("paymentStatus", paymentStatus)) {
+                patch.payment_status = paymentStatus;
+                patch.paymentStatus = paymentStatus;
+            }
+            if (valueChanged("startDate", startDate)) {
+                Object.assign(patch, buildDatePatch(startDate));
+            }
+            if (valueChanged("startTime", startTime)) {
+                patch.start_time = startTime;
+                patch.startTime = startTime;
+                patch.class_time = startTime;
+                patch.classTime = startTime;
+                patch.time = startTime;
+                patch.jam = startTime;
+            }
+            if (valueChanged("location", location)) patch.location = location;
+            if (valueChanged("type", type)) patch.type = type;
+            if (valueChanged("mentorName", mentorName)) {
+                patch.mentors = mentors;
+                patch.mentor_name = mentorName;
+            }
+            if (listChanged("supervisors", supervisors)) {
+                patch.supervisors = supervisors;
+                patch.supervisor_users = supervisors;
+                patch.pic = supervisor.name || "";
+                patch.pic_uid = supervisor.uid || "";
+                patch.picUid = supervisor.uid || "";
+                patch.pic_photo = supervisor.photo || "";
+                patch.picPhoto = supervisor.photo || "";
+            }
+            if (listChanged("admins", admins)) {
+                patch.admins = admins;
+                patch.admin_users = admins;
+            }
+            if (listChanged("treasurers", treasurers)) {
+                patch.treasurers = treasurers;
+                patch.treasurer_users = treasurers;
+            }
+            if (listChanged("classLinks", classLinks)) {
+                patch.class_links = classLinks;
+                patch.classLinks = classLinks;
+                patch.group_link = waGroupLink;
+                patch.groupLink = waGroupLink;
+                patch.video_class = videoClassLink;
+                patch.videoClass = videoClassLink;
+            }
+            if (valueChanged("meetingDone", meetingDone)) patch.meeting_done = meetingDone;
+            if (valueChanged("meetingTotal", meetingTotal)) patch.meeting_total = meetingTotal;
+            if (comment !== (selected.comment || "")) {
+                patch.comment_items = comments;
+                patch.commentItems = comments;
+                patch.comment = comment;
+            }
+            if (!Object.keys(patch).length) {
+                setDetailEditMode(false);
+                showToast("Tidak ada perubahan untuk disimpan", "success");
+                return;
+            }
             if (btnSave) {
                 btnSave.disabled = true;
                 btnSave.textContent = "Menyimpan...";
@@ -2405,76 +2523,47 @@ import { app, db } from "../assets/js/firebase-config.js";
             try {
                 const prevDate = selected.startDate || "";
                 await updateDoc(doc(db, getClassSourceCollection(selected), selected.docId), {
-                    name,
-                    class_name: name,
-                    status: finalStatus,
-                    class_status: finalStatus,
-                    payment_status: paymentStatus,
-                    paymentStatus: paymentStatus,
-                    date: startDate,
-                    start_date: startDate,
-                    startDate: startDate,
-                    start_time: startTime,
-                    startTime: startTime,
-                    class_time: startTime,
-                    classTime: startTime,
-                    time: startTime,
-                    jam: startTime,
-                    location,
-                    type,
-                    mentors,
-                    mentor_name: mentorName,
-                    supervisors,
-                    supervisor_users: supervisors,
-                    pic: supervisor.name || "",
-                    pic_uid: supervisor.uid || "",
-                    picUid: supervisor.uid || "",
-                    pic_photo: supervisor.photo || "",
-                    picPhoto: supervisor.photo || "",
-                    admins,
-                    admin_users: admins,
-                    treasurers,
-                    treasurer_users: treasurers,
-                    class_links: classLinks,
-                    classLinks: classLinks,
-                    group_link: waGroupLink,
-                    groupLink: waGroupLink,
-                    video_class: videoClassLink,
-                    videoClass: videoClassLink,
-                    meeting_done: meetingDone,
-                    meeting_total: meetingTotal,
-                    comment_items: comments,
-                    commentItems: comments,
-                    comment,
+                    ...patch,
                     updatedAt: serverTimestamp()
                 });
-                classesState[idx] = {
-                    ...selected,
-                    name,
-                    status: finalStatus,
-                    paymentStatus,
-                    startDate,
-                    startTime,
-                    location,
-                    type,
-                    mentors,
-                    supervisor,
-                    supervisors,
-                    admins,
-                    treasurers,
-                    classLinks,
-                    groupLink: waGroupLink,
-                    videoClassLink: videoClassLink,
-                    meetingDone,
-                    meetingTotal,
-                    comments,
-                    comment
-                };
+                // Re-resolve by doc id: a realtime snapshot may have replaced
+                // classesState while the write was in flight. Only mirror the
+                // fields we actually wrote; untouched fields keep the newer
+                // values that came from Firestore.
+                const mergedIdx = findClassIndexById(selected.docId);
+                const mergedItem = { ...(mergedIdx >= 0 ? classesState[mergedIdx] : selected) };
+                const wroteField = (key) => Object.prototype.hasOwnProperty.call(patch, key);
+                if (wroteField("name")) mergedItem.name = name;
+                if (wroteField("status")) mergedItem.status = finalStatus;
+                if (wroteField("payment_status")) mergedItem.paymentStatus = paymentStatus;
+                if (wroteField("date")) mergedItem.startDate = startDate;
+                if (wroteField("time")) mergedItem.startTime = startTime;
+                if (wroteField("location")) mergedItem.location = location;
+                if (wroteField("type")) mergedItem.type = type;
+                if (wroteField("mentors")) mergedItem.mentors = mentors;
+                if (wroteField("supervisors")) {
+                    mergedItem.supervisors = supervisors;
+                    mergedItem.supervisor = supervisor;
+                }
+                if (wroteField("admins")) mergedItem.admins = admins;
+                if (wroteField("treasurers")) mergedItem.treasurers = treasurers;
+                if (wroteField("class_links")) {
+                    mergedItem.classLinks = classLinks;
+                    mergedItem.groupLink = waGroupLink;
+                    mergedItem.videoClassLink = videoClassLink;
+                }
+                if (wroteField("meeting_done")) mergedItem.meetingDone = meetingDone;
+                if (wroteField("meeting_total")) mergedItem.meetingTotal = meetingTotal;
+                if (wroteField("comment")) {
+                    mergedItem.comments = comments;
+                    mergedItem.comment = comment;
+                }
+                if (mergedIdx >= 0) classesState[mergedIdx] = mergedItem;
                 if (changeEntries.length) {
-                    await logScheduleChange(classesState[idx], prevDate, startDate, "detail_modal", changeEntries);
+                    await logScheduleChange(mergedItem, prevDate, startDate, "detail_modal", changeEntries);
                 }
                 renderCalendar(applyFilters());
-                openDetailModal(selected.id);
+                openDetailModal(selected.docId || selected.id);
                 setDetailEditMode(false);
                 showToast("Detail kelas berhasil diperbarui", "success");
             } catch (e) {
@@ -2507,26 +2596,29 @@ import { app, db } from "../assets/js/firebase-config.js";
         async function persistDateChange(c, dateStr) {
             if (!c || !c.docId) return;
             await updateDoc(doc(db, getClassSourceCollection(c), c.docId), {
-                date: dateStr,
-                start_date: dateStr,
-                startDate: dateStr,
+                ...buildDatePatch(dateStr),
                 updatedAt: serverTimestamp()
             });
         }
 
         async function moveClassToDate(classId, targetDate) {
-            const idx = classesState.findIndex(c => c.id === classId);
+            const idx = findClassIndexById(classId);
             if (idx < 0) return;
             const selected = classesState[idx];
             const prevDate = selected.startDate || "-";
-            classesState[idx] = { ...selected, startDate: targetDate };
+            classesState[idx] = { ...classesState[idx], startDate: targetDate };
             renderCalendar(applyFilters());
             try {
-                await persistDateChange(classesState[idx], targetDate);
-                await logScheduleChange(classesState[idx], prevDate, targetDate, "calendar_drag");
+                await persistDateChange(selected, targetDate);
+                await logScheduleChange(selected, prevDate, targetDate, "calendar_drag");
                 showToast((selected.name || "Class") + " dipindah dari " + prevDate + " ke " + targetDate, "success");
             } catch (e) {
-                classesState[idx] = { ...selected, startDate: prevDate === "-" ? "" : prevDate };
+                // A snapshot may have replaced classesState while saving, so
+                // resolve the row again before reverting the optimistic move.
+                const revertIdx = findClassIndexById(selected.docId);
+                if (revertIdx >= 0) {
+                    classesState[revertIdx] = { ...classesState[revertIdx], startDate: prevDate === "-" ? "" : prevDate };
+                }
                 renderCalendar(applyFilters());
                 showToast("Gagal mengubah tanggal class", "error");
             }
@@ -2581,18 +2673,18 @@ import { app, db } from "../assets/js/firebase-config.js";
                 const card = document.createElement("div");
                 card.className = "cal-card " + getCalCardClass(c.status);
                 card.draggable = true;
-                card.dataset.classId = c.id;
+                card.dataset.classId = c.docId || c.id;
                 card.dataset.docId = c.docId || "";
                 card.title = "Drag untuk pindahkan tanggal start";
                 card.addEventListener("dragstart", () => {
-                    dragClassId = c.id;
+                    dragClassId = c.docId || c.id;
                 });
                 card.addEventListener("dragend", () => {
                     dragClassId = null;
                 });
                 card.addEventListener("click", () => {
                     if (Date.now() - lastDropAt < 250) return;
-                    openDetailModal(c.id);
+                    openDetailModal(c.docId || c.id);
                 });
 
                 const title = document.createElement("div");
@@ -2988,7 +3080,8 @@ import { app, db } from "../assets/js/firebase-config.js";
             await loadUsersForSupervisorDropdown();
             await loadMentorsForDropdown();
 
-            // Memuat data sekali saat halaman dibuka menggunakan getDocs
+            // Realtime listener keeps the calendar in sync with Firestore so a
+            // long-open tab can never save values that were overwritten remotely.
             await startRealtimeSync();
         }
 
@@ -3001,23 +3094,17 @@ import { app, db } from "../assets/js/firebase-config.js";
             if (badgeContainer) createSyncBadge(badgeContainer);
             updateSyncBadge("syncing");
 
-            // docId-keyed maps for merging both collections
+            // docId-keyed map of the class_planning collection
             const planningDocs = new Map();
-            const availabilityDocs = new Map();
 
             function rebuildClassesState() {
-                const merged = [];
-                const seenIds = new Set();
-                planningDocs.forEach((c) => {
-                    merged.push(c);
-                    if (c.id) seenIds.add(String(c.id));
-                });
-                classesState = merged;
+                classesState = Array.from(planningDocs.values());
             }
 
-            function scheduleRerender(newDocIds) {
+            function scheduleRerender(newDocIds, changedDocIds) {
                 updateSyncBadge("syncing");
                 const docIdsToHighlight = newDocIds ? [...newDocIds] : [];
+                const changed = changedDocIds ? new Set(changedDocIds) : null;
                 scheduleRender(() => {
                     rebuildClassesState();
                     renderCalendar(applyFilters());
@@ -3025,19 +3112,48 @@ import { app, db } from "../assets/js/firebase-config.js";
                         highlightNewCards(docIdsToHighlight);
                     }
                     updateSyncBadge("live");
+                    // Refresh an open detail modal only when that class actually
+                    // changed remotely, and never while the user is editing it.
+                    if (!currentDetailClassId) return;
+                    const current = findClassById(currentDetailClassId);
+                    if (!current) {
+                        closeDetailModal();
+                        return;
+                    }
+                    if (detailEditEnabled) return;
+                    if (changed && !changed.has(current.docId)) return;
+                    openDetailModal(current.docId || current.id);
                 });
             }
 
             try {
-                const planningSnap = await getDocs(collection(db, CLASS_SOURCE_PLANNING));
-
-                planningSnap.forEach((doc) => {
-                    const item = mapAvailabilityDocToClass(doc, CLASS_SOURCE_PLANNING);
-                    planningDocs.set(doc.id, item);
-                });
-
-                _initialLoadDone = true;
-                scheduleRerender([]);
+                const isInitialSnapshot = !_initialLoadDone;
+                _unsubPlanning = onSnapshot(
+                    collection(db, CLASS_SOURCE_PLANNING),
+                    (snap) => {
+                        const addedIds = [];
+                        const changedIds = [];
+                        snap.docChanges().forEach((change) => {
+                            const docId = change.doc.id;
+                            if (change.type === "removed") {
+                                planningDocs.delete(docId);
+                                changedIds.push(docId);
+                                return;
+                            }
+                            planningDocs.set(docId, mapAvailabilityDocToClass(change.doc, CLASS_SOURCE_PLANNING));
+                            changedIds.push(docId);
+                            if (change.type === "added" && !isInitialSnapshot) {
+                                addedIds.push(docId);
+                            }
+                        });
+                        _initialLoadDone = true;
+                        scheduleRerender(addedIds, changedIds);
+                    },
+                    (error) => {
+                        console.error("Error watching classes:", error);
+                        updateSyncBadge("offline");
+                    }
+                );
             } catch (error) {
                 console.error("Error fetching classes:", error);
                 updateSyncBadge("offline");

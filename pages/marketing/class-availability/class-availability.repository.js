@@ -334,6 +334,8 @@ export async function moveToClassPlanning(classItem) {
             room: "",
             note: "",
             date: dateKey,
+            start_date: dateKey,
+            startDate: dateKey,
             time: timeKey,
             productId: classItem.product_id || "",
             productName: classItem.product_name || "",

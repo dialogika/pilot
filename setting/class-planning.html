@@ -1000,6 +1000,8 @@ import { app, db } from "../assets/js/firebase-config.js";
             try {
                 await updateDoc(doc(db, CLASS_SOURCE_PLANNING, item.sourceDocId), {
                     date: dateKey,
+                    start_date: dateKey,
+                    startDate: dateKey,
                     time: time
                 });
                 showToast("Jadwal diperbarui: " + dateKey + " • " + time, "success");
