@@ -89,14 +89,18 @@ async function handleSubmit(event) {
         throw new Error("account_inactive");
       }
 
+      // Sebagian dokumen user tidak punya `employment`. Jangan sampai
+      // TypeError di sini menutupi error asli sebagai "Email atau Password salah".
+      const employment = userData.employment || {};
+
       localStorage.setItem(
         "userData",
         JSON.stringify({
           uid: user.uid,
-          name: userData.name,
-          photo: userData.photo,
-          email: userData.email,
-          position: userData.employment.position,
+          name: userData.name || "",
+          photo: userData.photo || "",
+          email: userData.email || user.email || "",
+          position: employment.position || "",
         }),
       );
 
@@ -172,7 +176,10 @@ function mapLoginError(error) {
   if (code === "permission-denied" || code === "PERMISSION_DENIED")
     return "Login berhasil, tetapi akun ini belum punya izin akses data di sistem. Hubungi admin untuk diberikan akses.";
 
-  // 5. Fallback.
+  // 5. Fallback. Error tanpa `code` bukan dari Firebase Auth, jadi jangan
+  //    ditampilkan sebagai kredensial salah.
+  if (!code)
+    return "Terjadi kesalahan saat memproses login. Silakan hubungi Administrator.";
   return "Email atau Password salah.";
 }
 
