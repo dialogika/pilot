@@ -189,6 +189,7 @@ import { app, db } from "../assets/js/firebase-config.js";
         const docId = params.get("docId") || "";
         let detailEditEnabled = false;
         let loaded = null;
+        let detailCollection = "class_planning";
         let usersState = [];
         let mentorsState = [];
         const userMultiSearchState = {
@@ -819,7 +820,14 @@ import { app, db } from "../assets/js/firebase-config.js";
                 showToast("docId tidak ditemukan", "error");
                 return;
             }
-            const snap = await getDoc(doc(db, "class_availability", docId));
+            // class-checkup links here with a class_planning doc id. Fall back to
+            // class_availability only for older links that still point there.
+            let snap = await getDoc(doc(db, "class_planning", docId));
+            detailCollection = "class_planning";
+            if (!snap.exists()) {
+                snap = await getDoc(doc(db, "class_availability", docId));
+                detailCollection = "class_availability";
+            }
             if (!snap.exists()) {
                 showToast("Data class tidak ditemukan", "error");
                 return;
@@ -830,7 +838,7 @@ import { app, db } from "../assets/js/firebase-config.js";
                 docId: snap.id,
                 name: d.name || d.class_name || "",
                 status: d.status || d.class_status || "Soon",
-                startDate: d.start_date || d.startDate || "",
+                startDate: d.date || d.start_date || d.startDate || "",
                 startTime: d.start_time || d.startTime || d.class_time || d.classTime || d.time || d.jam || "",
                 location: d.location || "",
                 type: d.type || "Offline",
@@ -874,24 +882,35 @@ import { app, db } from "../assets/js/firebase-config.js";
             const meetingDone = parseInt(document.getElementById("editMeetingDone")?.value || "0", 10) || 0;
             const meetingTotal = parseInt(document.getElementById("editMeetingTotal")?.value || "0", 10) || 0;
             const comment = (document.getElementById("editComment")?.value || "").trim();
+            // Only send date/time when the user actually changed them, so a tab
+            // left open for hours cannot overwrite a newer schedule.
+            const dateFields = {};
+            if (String(startDate) !== String(loaded.startDate || "")) {
+                dateFields.date = startDate;
+                dateFields.start_date = startDate;
+                dateFields.startDate = startDate;
+            }
+            const timeFields = {};
+            if (String(startTime) !== String(loaded.startTime || "")) {
+                timeFields.start_time = startTime;
+                timeFields.startTime = startTime;
+                timeFields.class_time = startTime;
+                timeFields.classTime = startTime;
+                timeFields.time = startTime;
+                timeFields.jam = startTime;
+            }
             if (btnSave) {
                 btnSave.disabled = true;
                 btnSave.textContent = "Menyimpan...";
             }
             try {
-                await updateDoc(doc(db, "class_availability", docId), {
+                await updateDoc(doc(db, detailCollection, docId), {
                     name,
                     class_name: name,
                     status,
                     class_status: status,
-                    start_date: startDate,
-                    startDate: startDate,
-                    start_time: startTime,
-                    startTime: startTime,
-                    class_time: startTime,
-                    classTime: startTime,
-                    time: startTime,
-                    jam: startTime,
+                    ...dateFields,
+                    ...timeFields,
                     location,
                     type,
                     mentors,

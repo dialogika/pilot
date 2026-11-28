@@ -2507,6 +2507,8 @@ import { app, db } from "../assets/js/firebase-config.js";
           if (db && updateDoc && doc) {
             await updateDoc(doc(db, "class_planning", id), {
               date: dateKey,
+              start_date: dateKey,
+              startDate: dateKey,
               time: time,
             });
           }
