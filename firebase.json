@@ -6,6 +6,7 @@
     "ignore": [
       "firebase.json",
       "**/.*",
+      ".tools/**",
       "**/node_modules/**"
     ],
     "redirects": [
