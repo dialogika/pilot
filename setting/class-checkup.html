@@ -13,28 +13,27 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
-
         body { font-family: 'Poppins', sans-serif; }
         .cal-header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px; flex-wrap:wrap; }
         .cal-nav { display:flex; align-items:center; gap:8px; }
-        .cal-nav button { padding:6px 14px; border-radius:12px; font-size:11px; font-weight:700; border:1px solid var(--border); background:var(--surface); color:#334155; cursor:pointer; transition:all .15s; }
-        .cal-nav button:hover { background:var(--surface-hover); }
-        .cal-nav .cal-month-label { font-size:14px; font-weight:800; color:var(--text-strong); min-width:140px; text-align:center; }
+        .cal-nav button { padding:6px 14px; border-radius:12px; font-size:11px; font-weight:700; border:1px solid #e2e8f0; background:#fff; color:#334155; cursor:pointer; transition:all .15s; }
+        .cal-nav button:hover { background:#f1f5f9; }
+        .cal-nav .cal-month-label { font-size:14px; font-weight:800; color:#0f172a; min-width:140px; text-align:center; }
         .cal-period-toggle { display:inline-flex; gap:4px; background:transparent; border:none; }
-        .cal-period-btn { padding:6px 10px; font-size:11px; font-weight:800; color:var(--text-muted); border:1px solid var(--border); border-radius:12px; background:var(--surface); cursor:pointer; transition:all .15s; }
-        .cal-period-btn:hover { background:var(--surface-toolbar); color:#334155; }
+        .cal-period-btn { padding:6px 10px; font-size:11px; font-weight:800; color:#64748b; border:1px solid #e2e8f0; border-radius:12px; background:#fff; cursor:pointer; transition:all .15s; }
+        .cal-period-btn:hover { background:#f8fafc; color:#334155; }
         .cal-period-btn.active { background:#0f172a; color:#f8fafc; border-color:#0f172a; }
         .cal-period-btn.active:hover { background:#1e293b; border-color:#1e293b; color:#ffffff; }
         .cal-grid { display:grid; grid-template-columns:repeat(7,minmax(160px,1fr)); gap:1px; background:#e2e8f0; border-radius:16px; overflow:visible; min-width:1120px; }
-        .cal-day-header { background:var(--surface-toolbar); padding:8px 4px; text-align:center; font-size:10px; font-weight:800; color:var(--text-faint-2); text-transform:uppercase; letter-spacing:.08em; position:sticky; top:0; z-index:10; }
-        .cal-cell { background:var(--surface); min-height:220px; padding:8px; position:relative; vertical-align:top; transition:background-color .12s; }
-        .cal-cell.other-month { background:var(--surface-toolbar); }
+        .cal-day-header { background:#f8fafc; padding:8px 4px; text-align:center; font-size:10px; font-weight:800; color:#94a3b8; text-transform:uppercase; letter-spacing:.08em; position:sticky; top:0; z-index:10; }
+        .cal-cell { background:#fff; min-height:220px; padding:8px; position:relative; vertical-align:top; transition:background-color .12s; }
+        .cal-cell.other-month { background:#f8fafc; }
         .cal-cell.today { box-shadow:inset 0 0 0 2px #38bdf8; }
-        .cal-cell.past-date { background:var(--surface-hover); }
+        .cal-cell.past-date { background:#f1f5f9; }
         .cal-cell.past-date .cal-card { opacity:.65; filter:grayscale(.35); }
-        .cal-cell.past-date .cal-date-num { color:var(--text-faint-2); }
+        .cal-cell.past-date .cal-date-num { color:#94a3b8; }
         .cal-cell.drag-over { background:#ecfeff; box-shadow:inset 0 0 0 2px #0ea5e9; }
-        .cal-date-num { font-size:11px; font-weight:700; color:var(--text-muted); margin-bottom:4px; }
+        .cal-date-num { font-size:11px; font-weight:700; color:#64748b; margin-bottom:4px; }
         .cal-cell.other-month .cal-date-num { color:#cbd5e1; }
         .cal-card { padding:8px 10px; border-radius:12px; margin-bottom:6px; cursor:grab; transition:transform .12s,box-shadow .12s; border-left:3px solid transparent; user-select:none; }
         .cal-card:active { cursor:grabbing; }
@@ -42,7 +41,7 @@
         .cal-card-soon { background:#fca5a5; border-left-color:#b91c1c; color:#7f1d1d; border-left-width:5px; box-shadow:inset 0 0 0 1px rgba(127,29,29,.18); }
         .cal-card-running { background:#7dd3fc; border-left-color:#0369a1; color:#0c4a6e; border-left-width:5px; box-shadow:inset 0 0 0 1px rgba(12,74,110,.15); }
         .cal-card-reminder { background:#d8b4fe; border-left-color:#7e22ce; color:#581c87; border-left-width:5px; box-shadow:inset 0 0 0 1px rgba(88,28,135,.15); }
-        .cal-card-stall { background:#d1d5db; border-left-color:#4b5563; color:var(--text); border-left-width:5px; box-shadow:inset 0 0 0 1px rgba(31,41,55,.14); }
+        .cal-card-stall { background:#d1d5db; border-left-color:#4b5563; color:#1f2937; border-left-width:5px; box-shadow:inset 0 0 0 1px rgba(31,41,55,.14); }
         .cal-card-graduate { background:#fb923c; border-left-color:#9a3412; color:#7c2d12; border-left-width:5px; box-shadow:inset 0 0 0 1px rgba(124,45,18,.16); }
         .cal-card-complete { background:#4ade80; border-left-color:#166534; color:#14532d; border-left-width:5px; box-shadow:inset 0 0 0 1px rgba(20,83,45,.18); }
         .cal-card-reaktif { background:#e0e7ff; border-left-color:#4338ca; color:#312e81; border-left-width:5px; box-shadow:inset 0 0 0 1px rgba(49,46,129,.18); }
@@ -50,73 +49,73 @@
         .cal-card-time { font-size:11px; color:#334155; font-weight:700; margin-top:2px; }
         .cal-card-row { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:5px; }
         .cal-card-label { font-size:10px; font-weight:700; color:#334155; opacity:.9; }
-        .cal-card-value { font-size:11px; font-weight:800; color:var(--text-strong); }
-        .cal-mentor-chip { max-width:85px; padding:2px 8px; border-radius:8px; font-size:11px; font-weight:800; color:var(--text-strong); background:#e2e8f0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .cal-card-value { font-size:11px; font-weight:800; color:#0f172a; }
+        .cal-mentor-chip { max-width:85px; padding:2px 8px; border-radius:8px; font-size:11px; font-weight:800; color:#0f172a; background:#e2e8f0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
         .cal-supervisor-avatar { width:24px; height:24px; border-radius:999px; overflow:hidden; border:1px solid rgba(15,23,42,.12); background:#0f172a; color:#fff; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:800; flex-shrink:0; }
         .cal-supervisor-avatar img { width:100%; height:100%; object-fit:cover; display:block; }
         .detail-user-select { display:none; }
         .detail-multi-dropdown { position:relative; }
-        .detail-multi-btn { width:100%; min-height:36px; border:1px solid var(--border); border-radius:12px; background:var(--surface-toolbar); color:var(--text-strong); font-size:12px; font-weight:600; padding:8px 34px 8px 12px; text-align:left; line-height:1.2; display:flex; align-items:center; }
+        .detail-multi-btn { width:100%; min-height:36px; border:1px solid #e2e8f0; border-radius:12px; background:#f8fafc; color:#0f172a; font-size:12px; font-weight:600; padding:8px 34px 8px 12px; text-align:left; line-height:1.2; display:flex; align-items:center; }
         .detail-multi-btn:disabled { opacity:.65; cursor:not-allowed; }
-        .detail-multi-btn-icon { position:absolute; right:10px; top:50%; transform:translateY(-50%); color:var(--text-muted); pointer-events:none; }
-        .detail-multi-panel { position:absolute; z-index:60; left:0; right:0; margin-top:6px; max-height:220px; overflow:auto; border:1px solid var(--border); border-radius:12px; background:var(--surface); box-shadow:0 10px 25px rgba(15,23,42,.08); padding:6px; }
+        .detail-multi-btn-icon { position:absolute; right:10px; top:50%; transform:translateY(-50%); color:#64748b; pointer-events:none; }
+        .detail-multi-panel { position:absolute; z-index:60; left:0; right:0; margin-top:6px; max-height:220px; overflow:auto; border:1px solid #e2e8f0; border-radius:12px; background:#fff; box-shadow:0 10px 25px rgba(15,23,42,.08); padding:6px; }
         .detail-multi-panel.hidden { display:none; }
-        .detail-multi-item { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--text-strong); padding:6px 8px; border-radius:8px; cursor:pointer; }
-        .detail-multi-item:hover { background:var(--surface-toolbar); }
-        .detail-multi-empty { font-size:11px; color:var(--text-faint-2); font-weight:600; padding:8px; }
-        .detail-multi-search-wrap { padding:4px 6px 8px 6px; border-bottom:1px solid var(--border-soft); margin-bottom:4px; }
-        .detail-multi-search-input { width:100%; border:1px solid var(--border); border-radius:8px; background:var(--surface-toolbar); color:var(--text-strong); font-size:12px; padding:6px 10px; outline:none; }
+        .detail-multi-item { display:flex; align-items:center; gap:8px; font-size:12px; color:#0f172a; padding:6px 8px; border-radius:8px; cursor:pointer; }
+        .detail-multi-item:hover { background:#f8fafc; }
+        .detail-multi-empty { font-size:11px; color:#94a3b8; font-weight:600; padding:8px; }
+        .detail-multi-search-wrap { padding:4px 6px 8px 6px; border-bottom:1px solid #f1f5f9; margin-bottom:4px; }
+        .detail-multi-search-input { width:100%; border:1px solid #e2e8f0; border-radius:8px; background:#f8fafc; color:#0f172a; font-size:12px; padding:6px 10px; outline:none; }
         .detail-multi-search-input:focus { border-color:#6366f1; box-shadow:0 0 0 2px rgba(99,102,241,.12); }
         .detail-multi-list { display:flex; flex-direction:column; gap:2px; }
         .detail-user-avatar-list { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:6px; min-height:24px; }
         .detail-user-avatar { width:24px; height:24px; border-radius:999px; overflow:hidden; border:1px solid rgba(15,23,42,.12); background:#0f172a; color:#fff; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:800; flex-shrink:0; }
         .detail-user-avatar img { width:100%; height:100%; object-fit:cover; display:block; }
-        .detail-user-empty { font-size:11px; color:var(--text-faint-2); font-weight:600; }
+        .detail-user-empty { font-size:11px; color:#94a3b8; font-weight:600; }
         .comment-thread { display:flex; flex-direction:column; gap:10px; }
-        .comment-card { display:flex; gap:10px; padding:10px 12px; border:1px solid var(--border); border-radius:12px; background:var(--surface-toolbar); }
+        .comment-card { display:flex; gap:10px; padding:10px 12px; border:1px solid #e2e8f0; border-radius:12px; background:#f8fafc; }
         .comment-card.is-pinned { border-color:#f59e0b; background:#fffbeb; }
         .comment-avatar { width:28px; height:28px; border-radius:999px; overflow:hidden; border:1px solid rgba(15,23,42,.12); background:#0f172a; color:#fff; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:800; flex-shrink:0; }
         .comment-avatar img { width:100%; height:100%; object-fit:cover; display:block; }
         .comment-content { flex:1; min-width:0; }
         .comment-meta { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-        .comment-author { font-size:11px; font-weight:700; color:var(--text-strong); }
-        .comment-time { font-size:10px; color:var(--text-faint-2); }
+        .comment-author { font-size:11px; font-weight:700; color:#0f172a; }
+        .comment-time { font-size:10px; color:#94a3b8; }
         .comment-pin { font-size:9px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; padding:2px 6px; border-radius:999px; background:#fef3c7; color:#b45309; }
-        .comment-text { font-size:11px; color:var(--text-muted); margin-top:4px; white-space:pre-wrap; line-height:1.4; word-break:break-word; overflow-wrap:anywhere; }
+        .comment-text { font-size:11px; color:#475569; margin-top:4px; white-space:pre-wrap; line-height:1.4; word-break:break-word; overflow-wrap:anywhere; }
         .comment-actions { margin-left:auto; display:flex; align-items:center; gap:6px; }
-        .comment-action-btn { font-size:10px; font-weight:800; border:1px solid var(--border); border-radius:999px; padding:4px 8px; background:var(--surface); color:var(--text-muted); cursor:pointer; transition:all .15s; }
+        .comment-action-btn { font-size:10px; font-weight:800; border:1px solid #e2e8f0; border-radius:999px; padding:4px 8px; background:#fff; color:#475569; cursor:pointer; transition:all .15s; }
         .comment-action-btn.is-active { background:#fef3c7; border-color:#f59e0b; color:#b45309; }
         .comment-action-btn.is-danger { color:#dc2626; border-color:#fecaca; background:#fff5f5; }
         .comment-action-btn.is-danger:hover { background:#fee2e2; border-color:#fca5a5; }
         .comment-action-btn:disabled { opacity:.6; cursor:not-allowed; }
-        .comment-composer { display:flex; gap:10px; align-items:flex-start; padding:12px; border:1px solid var(--border); border-radius:12px; background:var(--surface); }
+        .comment-composer { display:flex; gap:10px; align-items:flex-start; padding:12px; border:1px solid #e2e8f0; border-radius:12px; background:#fff; }
         .comment-composer-body { flex:1; display:flex; flex-direction:column; gap:8px; }
-        .comment-composer-textarea { width:100%; border:1px solid var(--border); border-radius:10px; background:var(--surface-toolbar); color:var(--text-strong); font-size:12px; padding:8px 10px; resize:vertical; min-height:60px; outline:none; }
-        .comment-composer-textarea:focus { border-color:#6366f1; box-shadow:0 0 0 2px rgba(99,102,241,.12); background:var(--surface); }
+        .comment-composer-textarea { width:100%; border:1px solid #e2e8f0; border-radius:10px; background:#f8fafc; color:#0f172a; font-size:12px; padding:8px 10px; resize:vertical; min-height:60px; outline:none; }
+        .comment-composer-textarea:focus { border-color:#6366f1; box-shadow:0 0 0 2px rgba(99,102,241,.12); background:#fff; }
         .comment-composer-actions { display:flex; justify-content:flex-end; gap:8px; }
-        .comment-composer-btn { font-size:11px; font-weight:800; border-radius:10px; padding:6px 14px; border:1px solid var(--border); background:var(--surface); color:var(--text-muted); cursor:pointer; transition:all .15s; }
+        .comment-composer-btn { font-size:11px; font-weight:800; border-radius:10px; padding:6px 14px; border:1px solid #e2e8f0; background:#fff; color:#475569; cursor:pointer; transition:all .15s; }
         .comment-composer-btn.is-primary { background:#0f172a; color:#fff; border-color:#0f172a; }
         .comment-composer-btn.is-primary:hover { background:#1e293b; border-color:#1e293b; }
-        .comment-composer-btn.is-ghost:hover { background:var(--surface-toolbar); }
+        .comment-composer-btn.is-ghost:hover { background:#f8fafc; }
         .comment-composer-btn:disabled { opacity:.6; cursor:not-allowed; }
         .detail-layout { display:grid; grid-template-columns:1fr; gap:20px; flex:1; overflow:hidden; }
         .detail-main { overflow-y:auto; padding-right:10px; align-content:start; }
-        .detail-comments { overflow-y:auto; padding-right:10px; border-top:1px solid var(--border); padding-top:14px; }
+        .detail-comments { overflow-y:auto; padding-right:10px; border-top:1px solid #e2e8f0; padding-top:14px; }
         @media (min-width: 992px) {
             .detail-layout { grid-template-columns:2fr 1fr; align-items:stretch; }
-            .detail-comments { border-top:none; border-left:1px solid var(--border); padding-top:0; padding-left:18px; }
+            .detail-comments { border-top:none; border-left:1px solid #e2e8f0; padding-top:0; padding-left:18px; }
         }
-        .comment-editor-row { border:1px solid var(--border); border-radius:12px; background:var(--surface-toolbar); padding:10px 12px; display:flex; flex-direction:column; gap:8px; }
+        .comment-editor-row { border:1px solid #e2e8f0; border-radius:12px; background:#f8fafc; padding:10px 12px; display:flex; flex-direction:column; gap:8px; }
         .comment-editor-header { display:flex; align-items:center; justify-content:space-between; gap:10px; }
         .comment-editor-left { display:flex; align-items:center; gap:8px; min-width:0; }
         .comment-editor-meta { display:flex; flex-direction:column; min-width:0; }
-        .comment-editor-name { font-size:11px; font-weight:700; color:var(--text-strong); }
-        .comment-editor-time { font-size:10px; color:var(--text-faint-2); }
+        .comment-editor-name { font-size:11px; font-weight:700; color:#0f172a; }
+        .comment-editor-time { font-size:10px; color:#94a3b8; }
         .comment-editor-actions { display:flex; align-items:center; gap:6px; }
-        .comment-pin-btn { font-size:10px; font-weight:800; border:1px solid var(--border); border-radius:999px; padding:4px 8px; background:var(--surface); color:var(--text-muted); cursor:pointer; transition:all .15s; }
+        .comment-pin-btn { font-size:10px; font-weight:800; border:1px solid #e2e8f0; border-radius:999px; padding:4px 8px; background:#fff; color:#475569; cursor:pointer; transition:all .15s; }
         .comment-pin-btn.is-active { background:#fef3c7; border-color:#f59e0b; color:#b45309; }
         .comment-pin-btn:disabled { opacity:.6; cursor:not-allowed; }
-        .comment-remove-btn { width:28px; height:28px; border-radius:10px; border:1px solid var(--border); background:var(--surface); font-size:14px; font-weight:800; color:#dc2626; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all .15s; }
+        .comment-remove-btn { width:28px; height:28px; border-radius:10px; border:1px solid #e2e8f0; background:#fff; font-size:14px; font-weight:800; color:#dc2626; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all .15s; }
         .comment-remove-btn:hover { background:#fee2e2; border-color:#fecaca; }
         .comment-remove-btn:disabled { opacity:.6; cursor:not-allowed; }
         .cal-type-pill { font-size:11px; font-weight:800; padding:2px 8px; border-radius:8px; color:#fff; }
@@ -129,7 +128,7 @@
         .status-running { background:#ecfdf3; color:#15803d; }
         .status-reminder { background:#fefce8; color:#b45309; }
         .status-stall { background:#fef2f2; color:#b91c1c; }
-        .status-graduate { background:var(--surface-active); color:#1d4ed8; }
+        .status-graduate { background:#eff6ff; color:#1d4ed8; }
         .status-complete { background:#020617; color:#e5e7eb; }
         .status-reaktif { background:#e0e7ff; color:#3730a3; }
         .payment-pill { font-size:9px; font-weight:800; padding:2px 7px; border-radius:6px; display:inline-flex; align-items:center; gap:3px; }
@@ -147,31 +146,30 @@
         .salary-section-title { display:flex; align-items:center; gap:8px; font-size:13px; font-weight:800; color:#065f46; margin-bottom:14px; }
         .salary-section-title i { color:#10b981; }
         .salary-status-bar { display:flex; align-items:center; gap:8px; padding:10px 14px; border-radius:12px; background:rgba(16,185,129,.08); border:1px solid rgba(16,185,129,.18); margin-bottom:14px; font-size:11px; font-weight:700; color:#065f46; }
-        .salary-field-label { display:block; font-size:10px; font-weight:800; color:var(--text-muted-2); text-transform:uppercase; letter-spacing:.08em; margin-bottom:6px; }
-        .salary-input { width:100%; border:1px solid #d1d5db; border-radius:12px; background:var(--surface); padding:9px 12px; font-size:12px; color:var(--text-strong); outline:none; transition:all .15s; }
+        .salary-field-label { display:block; font-size:10px; font-weight:800; color:#6b7280; text-transform:uppercase; letter-spacing:.08em; margin-bottom:6px; }
+        .salary-input { width:100%; border:1px solid #d1d5db; border-radius:12px; background:#fff; padding:9px 12px; font-size:12px; color:#0f172a; outline:none; transition:all .15s; }
         .salary-input:focus { border-color:#10b981; box-shadow:0 0 0 2px rgba(16,185,129,.15); }
-        .salary-input:disabled { background:var(--surface-2); color:var(--text-faint); cursor:not-allowed; }
+        .salary-input:disabled { background:#f3f4f6; color:#9ca3af; cursor:not-allowed; }
         .salary-textarea { resize:vertical; min-height:70px; }
         .salary-btn-publish { display:inline-flex; align-items:center; gap:8px; padding:10px 22px; border-radius:14px; border:none; background:linear-gradient(135deg,#059669,#10b981); color:#fff; font-size:12px; font-weight:800; cursor:pointer; transition:all .2s; box-shadow:0 4px 14px rgba(16,185,129,.25); }
         .salary-btn-publish:hover { transform:translateY(-1px); box-shadow:0 6px 20px rgba(16,185,129,.35); }
         .salary-btn-publish:disabled { opacity:.55; cursor:not-allowed; transform:none; box-shadow:none; }
-        .salary-btn-publish .pulse-dot { width:8px; height:8px; border-radius:50%; background:var(--surface); animation:salaryPulse 1.5s ease-in-out infinite; }
+        .salary-btn-publish .pulse-dot { width:8px; height:8px; border-radius:50%; background:#fff; animation:salaryPulse 1.5s ease-in-out infinite; }
         @keyframes salaryPulse { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:.4;transform:scale(.7);} }
         .salary-published { display:flex; align-items:center; gap:10px; padding:12px 16px; border-radius:14px; background:rgba(16,185,129,.1); border:1px solid rgba(16,185,129,.2); }
         .salary-published-icon { width:32px; height:32px; border-radius:50%; background:#10b981; color:#fff; display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:800; flex-shrink:0; }
         .salary-published-info { flex:1; }
         .salary-published-label { font-size:11px; font-weight:800; color:#065f46; }
-        .salary-published-detail { font-size:11px; color:var(--text-muted-2); margin-top:2px; }
+        .salary-published-detail { font-size:11px; color:#6b7280; margin-top:2px; }
         .salary-link-btn { display:inline-flex; align-items:center; gap:6px; padding:6px 14px; border-radius:10px; border:1px solid #d1fae5; background:#ecfdf5; color:#059669; font-size:11px; font-weight:800; text-decoration:none; transition:all .15s; margin-top:8px; }
         .salary-link-btn:hover { background:#d1fae5; color:#047857; }
         .salary-btn-undo { display:inline-flex; align-items:center; gap:6px; padding:8px 16px; border-radius:12px; border:1px solid #fecaca; background:#fff5f5; color:#dc2626; font-size:11px; font-weight:800; cursor:pointer; transition:all .2s; }
         .salary-btn-undo:hover { background:#fee2e2; border-color:#fca5a5; transform:translateY(-1px); box-shadow:0 4px 12px rgba(220,38,38,.15); }
         .salary-btn-undo:disabled { opacity:.55; cursor:not-allowed; transform:none; box-shadow:none; }
-        .salary-help { font-size:10px; color:var(--text-faint); margin-top:8px; }
+        .salary-help { font-size:10px; color:#9ca3af; margin-top:8px; }
         .salary-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px; }
         @media(max-width:640px){ .salary-grid{grid-template-columns:1fr;} }
-    
-</style>
+    </style>
 
     <!-- Centralized Auth Guard -->
     <script type="module" src="../assets/js/auth-guard.js"></script>
@@ -495,18 +493,14 @@
     <script type="module">
         import { renderTopBar } from "../element/topbar.js";
         import { renderSidebar } from "../element/sidebar.js";
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import { app, db } from "../assets/js/firebase-config.js";
-        import { getFirestore, collection, getDocs, doc, updateDoc, addDoc, setDoc, getDoc, deleteDoc, serverTimestamp, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { app, db } from "../assets/js/firebase-config.js";
+        import { collection, getDocs, doc, updateDoc, addDoc, setDoc, getDoc, deleteDoc, serverTimestamp, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
         import { onBroadcastMessage, scheduleRender, createSyncBadge, updateSyncBadge, highlightNewCards, injectSyncStyles, destroySyncResources } from "../assets/js/class-sync.js";
-
-        
 
         const topbarTarget = document.getElementById("topbarContainer");
         if (topbarTarget) renderTopBar(topbarTarget);
         const sidebarTarget = document.getElementById("sidebarContainer");
         if (sidebarTarget) renderSidebar(sidebarTarget);
-
 
         const MONTH_NAMES = ["January","February","March","April","May","June","July","August","September","October","November","December"];
         const DAY_NAMES = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
@@ -521,7 +515,6 @@ import { app, db } from "../assets/js/firebase-config.js";
         let currentDetailClassId = null;
         let manualSalaryTriggerClassId = null;
         let detailEditEnabled = false;
-        let detailEditBaseline = null;
         let detailCommentsState = [];
         let commentEditId = "";
         let commentIdSeed = 0;
@@ -927,26 +920,6 @@ import { app, db } from "../assets/js/firebase-config.js";
             return c && c.sourceCollection ? c.sourceCollection : CLASS_SOURCE_PLANNING;
         }
 
-        // Identity is the Firestore document id (unique). `c.id` may be a legacy
-        // field that is not unique across documents, so never key lookups on it.
-        function findClassById(classId) {
-            if (!classId) return null;
-            return classesState.find((c) => c.docId === classId || c.id === classId) || null;
-        }
-
-        function findClassIndexById(classId) {
-            if (!classId) return -1;
-            return classesState.findIndex((c) => c.docId === classId || c.id === classId);
-        }
-
-        // Single source of truth for date writes. Firestore documents in this
-        // project historically used three different keys; always write all three
-        // so every reader (checkup, detail, planning, management) agrees.
-        function buildDatePatch(dateStr) {
-            const value = String(dateStr || "");
-            return { date: value, start_date: value, startDate: value };
-        }
-
         function getCalCardClass(status) {
             const map = {
                 Soon: "cal-card-soon",
@@ -1171,7 +1144,7 @@ import { app, db } from "../assets/js/firebase-config.js";
 
         async function persistCommentChanges() {
             if (!currentDetailClassId) return;
-            const idx = findClassIndexById(currentDetailClassId);
+            const idx = classesState.findIndex(c => c.id === currentDetailClassId);
             if (idx < 0) return;
             const selected = classesState[idx];
             const comments = getCommentsFromEditor();
@@ -1183,14 +1156,11 @@ import { app, db } from "../assets/js/firebase-config.js";
                     comment: commentText,
                     updatedAt: serverTimestamp()
                 });
-                const mergedIdx = findClassIndexById(selected.docId);
-                if (mergedIdx >= 0) {
-                    classesState[mergedIdx] = {
-                        ...classesState[mergedIdx],
-                        comments,
-                        comment: commentText
-                    };
-                }
+                classesState[idx] = {
+                    ...selected,
+                    comments,
+                    comment: commentText
+                };
             } catch (e) {
                 showToast("Gagal menyimpan komentar", "error");
             }
@@ -1660,10 +1630,7 @@ import { app, db } from "../assets/js/firebase-config.js";
 
         async function loadMentorsForDropdown() {
             try {
-                let snap = await getDocs(collection(db, "mentors"));
-                if (snap.empty) {
-                    snap = await getDocs(collection(db, "mentor"));
-                }
+                const snap = await getDocs(collection(db, "mentor"));
                 mentorsState = [];
                 snap.forEach((docSnap) => {
                     mentorsState.push(mapMentorDocToOption(docSnap));
@@ -1940,31 +1907,8 @@ import { app, db } from "../assets/js/firebase-config.js";
             });
         }
 
-        function readDetailFieldValues() {
-            return {
-                name: (document.getElementById("editClassName")?.value || "").trim(),
-                status: (document.getElementById("editStatus")?.value || "").trim(),
-                paymentStatus: (document.getElementById("editPaymentStatus")?.value || "").trim(),
-                startDate: (document.getElementById("editStartDate")?.value || "").trim(),
-                startTime: (document.getElementById("editStartTime")?.value || "").trim(),
-                location: (document.getElementById("editLocation")?.value || "").trim(),
-                type: (document.getElementById("editType")?.value || "Offline").trim(),
-                mentorName: (document.getElementById("editMentorName")?.value || "").trim(),
-                supervisors: getSelectedUsersFromMultiSelect("editSupervisorUsers"),
-                admins: getSelectedUsersFromMultiSelect("editAdminUsers"),
-                treasurers: getSelectedUsersFromMultiSelect("editTreasurerUsers"),
-                classLinks: getClassLinksFromEditor(),
-                meetingDone: parseInt(document.getElementById("editMeetingDone")?.value || "0", 10) || 0,
-                meetingTotal: parseInt(document.getElementById("editMeetingTotal")?.value || "0", 10) || 0
-            };
-        }
-
         function setDetailEditMode(enabled) {
             detailEditEnabled = enabled;
-            // Snapshot the form when edit mode starts. Save only sends fields the
-            // user actually changed, so a stale tab can never overwrite a newer
-            // value written by someone else.
-            detailEditBaseline = enabled ? readDetailFieldValues() : null;
             const inputIds = [
                 "editClassName",
                 "editStatus",
@@ -2005,9 +1949,9 @@ import { app, db } from "../assets/js/firebase-config.js";
         function openDetailModal(classId) {
             const modal = document.getElementById("classDetailModal");
             if (!modal) return;
-            const c = findClassById(classId);
+            const c = classesState.find(item => item.id === classId);
             if (!c) return;
-            currentDetailClassId = c.docId || c.id;
+            currentDetailClassId = c.id;
             const subEl = document.getElementById("detailSubtitle");
             const nameEl = document.getElementById("editClassName");
             const statusEl = document.getElementById("editStatus");
@@ -2075,7 +2019,7 @@ import { app, db } from "../assets/js/firebase-config.js";
             const publishedDetail = document.getElementById("salaryPublishedDetail");
             const expenseLink = document.getElementById("salaryExpenseLink");
             if (!section) return;
-            const isSalaryVisible = shouldShowSalarySection(c.status, c.docId || c.id);
+            const isSalaryVisible = shouldShowSalarySection(c.status, c.id);
             if (!isSalaryVisible) {
                 section.classList.add("hidden");
                 return;
@@ -2131,7 +2075,7 @@ import { app, db } from "../assets/js/firebase-config.js";
 
         function triggerManualSalaryFromModal() {
             if (!currentDetailClassId) return;
-            const idx = findClassIndexById(currentDetailClassId);
+            const idx = classesState.findIndex(c => c.id === currentDetailClassId);
             if (idx < 0) return;
             manualSalaryTriggerClassId = currentDetailClassId;
             renderSalarySection(classesState[idx]);
@@ -2141,31 +2085,9 @@ import { app, db } from "../assets/js/firebase-config.js";
             }
         }
 
-        async function findMentorDocByName(mentorName) {
-            if (!mentorName) return null;
-            try {
-                let snap = await getDocs(collection(db, "mentors"));
-                if (snap.empty) {
-                    snap = await getDocs(collection(db, "mentor"));
-                }
-                let found = null;
-                snap.forEach((docSnap) => {
-                    if (found) return;
-                    const d = docSnap.data() || {};
-                    const names = [
-                        d.fullName, d.nama_lengkap, d.name, d.displayName
-                    ].filter(Boolean).map(n => String(n).trim().toLowerCase());
-                    if (names.includes(mentorName.trim().toLowerCase())) {
-                        found = { id: docSnap.id, data: d };
-                    }
-                });
-                return found;
-            } catch (e) {
-                return null;
-            }
-        }
-
         function extractBankInfoFromMentor(d) {
+            if (!d) return { beneficiaryName: "", bankName: "", accountNumber: "" };
+            const nested = d.informasi_bank || d.bankInfo || d.bank_info || d.bankInformation || {};
             const first = (...vals) => {
                 for (const v of vals) {
                     const s = String(v || "").trim();
@@ -2174,15 +2096,125 @@ import { app, db } from "../assets/js/firebase-config.js";
                 return "";
             };
             return {
-                beneficiaryName: first(d.beneficiaryName, d.accountHolderName, d.accountName, d.namaPemilikRekening, d.nama_rekening, d.namaRekening, d.fullName, d.nama_lengkap, d.name),
-                bankName: first(d.bankName, d.bank, d.namaBank, d.bank_name, d.rekeningBank, d.bankAccountBank),
-                accountNumber: first(d.accountNumber, d.noRekening, d.no_rekening, d.nomorRekening, d.nomor_rekening, d.account_number)
+                beneficiaryName: first(
+                    d.beneficiaryName,
+                    d.accountHolderName,
+                    d.accountName,
+                    d.namaPemilikRekening,
+                    d.nama_rekening,
+                    d.namaRekening,
+                    d.atasNama,
+                    d.atas_nama,
+                    nested.beneficiaryName,
+                    nested.accountHolderName,
+                    nested.accountName,
+                    nested.namaPemilikRekening,
+                    nested.nama_rekening,
+                    nested.namaRekening,
+                    nested.atasNama,
+                    nested.atas_nama,
+                    d.fullName,
+                    d.nama_lengkap,
+                    d.name
+                ),
+                bankName: first(
+                    d.bankName,
+                    d.bank,
+                    d.namaBank,
+                    d.bank_name,
+                    d.rekeningBank,
+                    d.bankAccountBank,
+                    nested.bankName,
+                    nested.namaBank,
+                    nested.bank,
+                    nested.bank_name
+                ),
+                accountNumber: first(
+                    d.accountNumber,
+                    d.noRekening,
+                    d.no_rekening,
+                    d.nomorRekening,
+                    d.nomor_rekening,
+                    d.account_number,
+                    nested.accountNumber,
+                    nested.noRekening,
+                    nested.no_rekening,
+                    nested.nomorRekening,
+                    nested.account_number
+                )
             };
+        }
+
+        async function findMentorDocByName(mentorName) {
+            if (!mentorName) return null;
+            const clean = (val) => String(val || "")
+                .toLowerCase()
+                .replace(/[^a-z0-9\s]/g, " ")
+                .replace(/\s+/g, " ")
+                .trim();
+            const qClean = clean(mentorName);
+            if (!qClean) return null;
+            const qTokens = qClean.split(" ").filter(t => t.length >= 2);
+
+            try {
+                const snap = await getDocs(collection(db, "mentor"));
+                let bestMatch = null;
+                let bestScore = 0;
+
+                snap.forEach((docSnap) => {
+                    const d = docSnap.data() || {};
+                    const targets = [
+                        d.fullName,
+                        d.nama_lengkap,
+                        d.name,
+                        d.displayName,
+                        d.nickName,
+                        d.nickname,
+                        d.namaPanggilan,
+                        d.nama_panggilan,
+                        d.accountHolderName,
+                        d.beneficiaryName,
+                        d.atasNama,
+                        d.atas_nama,
+                        docSnap.id
+                    ].filter(Boolean).map(clean);
+
+                    let score = 0;
+                    // 1. Exact match
+                    if (targets.some(t => t === qClean)) {
+                        score = 100;
+                    } 
+                    // 2. Substring match
+                    else if (targets.some(t => t.includes(qClean) || (qClean.length >= 4 && qClean.includes(t) && t.length >= 4))) {
+                        score = 85;
+                    } 
+                    // 3. Token match
+                    else if (qTokens.length > 0) {
+                        const allTargetsStr = targets.join(" ");
+                        const matchedTokens = qTokens.filter(tok => allTargetsStr.includes(tok));
+                        if (matchedTokens.length === qTokens.length) {
+                            score = 75;
+                        } else if (matchedTokens.length >= 2 || (qTokens.length > 1 && matchedTokens.length / qTokens.length >= 0.5)) {
+                            score = 50;
+                        }
+                    }
+
+                    if (score > bestScore) {
+                        bestScore = score;
+                        bestMatch = { id: docSnap.id, data: d };
+                    }
+                });
+
+                return bestScore >= 50 ? bestMatch : null;
+            } catch (e) {
+                console.error("[class-checkup] Error mencari dokumen mentor", e);
+                return null;
+            }
         }
 
         async function publishSalaryToExpenses() {
             if (!currentDetailClassId) return;
-            const idx = findClassIndexById(currentDetailClassId);
+            const idx = classesState.findIndex(c => c.id === currentDetailClassId);
             if (idx < 0) return;
             const c = classesState[idx];
             if (c.salaryExpenseId) {
@@ -2297,7 +2329,7 @@ import { app, db } from "../assets/js/firebase-config.js";
 
         async function undoSalaryPublish() {
             if (!currentDetailClassId) return;
-            const idx = findClassIndexById(currentDetailClassId);
+            const idx = classesState.findIndex(c => c.id === currentDetailClassId);
             if (idx < 0) return;
             const c = classesState[idx];
             if (!c.salaryExpenseId) {
@@ -2373,34 +2405,32 @@ import { app, db } from "../assets/js/firebase-config.js";
 
         async function saveDetailChanges() {
             if (!currentDetailClassId) return;
-            const idx = findClassIndexById(currentDetailClassId);
+            const idx = classesState.findIndex(c => c.id === currentDetailClassId);
             if (idx < 0) return;
             const selected = classesState[idx];
             const btnSave = document.getElementById("btnSaveDetailEdit");
-            const next = readDetailFieldValues();
-            const name = next.name;
+            const name = (document.getElementById("editClassName")?.value || "").trim();
             if (!name) {
                 showToast("Nama kelas wajib diisi", "error");
                 return;
             }
-const status = next.status || "Soon";
-            const paymentStatus = next.paymentStatus || "";
-            const startDate = next.startDate;
-            const startTime = next.startTime;
-            const location = next.location;
-            const type = next.type || "Offline";
-            const mentorName = next.mentorName;
+            const status = (document.getElementById("editStatus")?.value || "Soon").trim();
+            const paymentStatus = (document.getElementById("editPaymentStatus")?.value || "").trim();
+            const startDate = (document.getElementById("editStartDate")?.value || "").trim();
+            const startTime = (document.getElementById("editStartTime")?.value || "").trim();
+            const location = (document.getElementById("editLocation")?.value || "").trim();
+            const type = (document.getElementById("editType")?.value || "Offline").trim();
+            const mentorName = (document.getElementById("editMentorName")?.value || "").trim();
             const mentors = buildMentorArrayFromName(mentorName);
-            const supervisors = next.supervisors;
-            const admins = next.admins;
-            const treasurers = next.treasurers;
+            const supervisors = getSelectedUsersFromMultiSelect("editSupervisorUsers");
+            const admins = getSelectedUsersFromMultiSelect("editAdminUsers");
+            const treasurers = getSelectedUsersFromMultiSelect("editTreasurerUsers");
             const supervisor = supervisors.length ? supervisors[0] : { uid: "", name: "", photo: "" };
-            const classLinks = next.classLinks;
+            const classLinks = getClassLinksFromEditor();
             const waGroupLink = (classLinks.find((item) => item.type === "wa_group") || {}).url || "";
             const videoClassLink = (classLinks.find((item) => item.type === "video_class") || {}).url || "";
-            const meetingDone = next.meetingDone;
-            const meetingTotal = next.meetingTotal;
-            const baseline = detailEditBaseline || readDetailFieldValues();
+            const meetingDone = parseInt(document.getElementById("editMeetingDone")?.value || "0", 10) || 0;
+            const meetingTotal = parseInt(document.getElementById("editMeetingTotal")?.value || "0", 10) || 0;
             commitPendingCommentEdit();
             const comments = getCommentsFromEditor();
             const comment = comments.map((item) => item.text).join("\n");
@@ -2410,75 +2440,6 @@ const status = next.status || "Soon";
                 showToast("Meeting selesai! Status otomatis diubah ke Graduate", "success");
             }
             const finalStatus = (document.getElementById("editStatus")?.value || "Soon").trim();
-            const patch = {};
-            const valueChanged = (key, value) => String(baseline[key] ?? "") !== String(value ?? "");
-            const listChanged = (key, value) => JSON.stringify(baseline[key] || []) !== JSON.stringify(value || []);
-            if (valueChanged("name", name)) {
-                patch.name = name;
-                patch.class_name = name;
-            }
-            if (valueChanged("status", finalStatus)) {
-                patch.status = finalStatus;
-                patch.class_status = finalStatus;
-            }
-            if (valueChanged("paymentStatus", paymentStatus)) {
-                patch.payment_status = paymentStatus;
-                patch.paymentStatus = paymentStatus;
-            }
-            if (valueChanged("startDate", startDate)) {
-                Object.assign(patch, buildDatePatch(startDate));
-            }
-            if (valueChanged("startTime", startTime)) {
-                patch.start_time = startTime;
-                patch.startTime = startTime;
-                patch.class_time = startTime;
-                patch.classTime = startTime;
-                patch.time = startTime;
-                patch.jam = startTime;
-            }
-            if (valueChanged("location", location)) patch.location = location;
-            if (valueChanged("type", type)) patch.type = type;
-            if (valueChanged("mentorName", mentorName)) {
-                patch.mentors = mentors;
-                patch.mentor_name = mentorName;
-            }
-            if (listChanged("supervisors", supervisors)) {
-                patch.supervisors = supervisors;
-                patch.supervisor_users = supervisors;
-                patch.pic = supervisor.name || "";
-                patch.pic_uid = supervisor.uid || "";
-                patch.picUid = supervisor.uid || "";
-                patch.pic_photo = supervisor.photo || "";
-                patch.picPhoto = supervisor.photo || "";
-            }
-            if (listChanged("admins", admins)) {
-                patch.admins = admins;
-                patch.admin_users = admins;
-            }
-            if (listChanged("treasurers", treasurers)) {
-                patch.treasurers = treasurers;
-                patch.treasurer_users = treasurers;
-            }
-            if (listChanged("classLinks", classLinks)) {
-                patch.class_links = classLinks;
-                patch.classLinks = classLinks;
-                patch.group_link = waGroupLink;
-                patch.groupLink = waGroupLink;
-                patch.video_class = videoClassLink;
-                patch.videoClass = videoClassLink;
-            }
-            if (valueChanged("meetingDone", meetingDone)) patch.meeting_done = meetingDone;
-            if (valueChanged("meetingTotal", meetingTotal)) patch.meeting_total = meetingTotal;
-            if (comment !== (selected.comment || "")) {
-                patch.comment_items = comments;
-                patch.commentItems = comments;
-                patch.comment = comment;
-            }
-            if (!Object.keys(patch).length) {
-                setDetailEditMode(false);
-                showToast("Tidak ada perubahan untuk disimpan", "success");
-                return;
-            }
             if (btnSave) {
                 btnSave.disabled = true;
                 btnSave.textContent = "Menyimpan...";
@@ -2523,47 +2484,76 @@ const status = next.status || "Soon";
             try {
                 const prevDate = selected.startDate || "";
                 await updateDoc(doc(db, getClassSourceCollection(selected), selected.docId), {
-                    ...patch,
+                    name,
+                    class_name: name,
+                    status: finalStatus,
+                    class_status: finalStatus,
+                    payment_status: paymentStatus,
+                    paymentStatus: paymentStatus,
+                    date: startDate,
+                    start_date: startDate,
+                    startDate: startDate,
+                    start_time: startTime,
+                    startTime: startTime,
+                    class_time: startTime,
+                    classTime: startTime,
+                    time: startTime,
+                    jam: startTime,
+                    location,
+                    type,
+                    mentors,
+                    mentor_name: mentorName,
+                    supervisors,
+                    supervisor_users: supervisors,
+                    pic: supervisor.name || "",
+                    pic_uid: supervisor.uid || "",
+                    picUid: supervisor.uid || "",
+                    pic_photo: supervisor.photo || "",
+                    picPhoto: supervisor.photo || "",
+                    admins,
+                    admin_users: admins,
+                    treasurers,
+                    treasurer_users: treasurers,
+                    class_links: classLinks,
+                    classLinks: classLinks,
+                    group_link: waGroupLink,
+                    groupLink: waGroupLink,
+                    video_class: videoClassLink,
+                    videoClass: videoClassLink,
+                    meeting_done: meetingDone,
+                    meeting_total: meetingTotal,
+                    comment_items: comments,
+                    commentItems: comments,
+                    comment,
                     updatedAt: serverTimestamp()
                 });
-                // Re-resolve by doc id: a realtime snapshot may have replaced
-                // classesState while the write was in flight. Only mirror the
-                // fields we actually wrote; untouched fields keep the newer
-                // values that came from Firestore.
-                const mergedIdx = findClassIndexById(selected.docId);
-                const mergedItem = { ...(mergedIdx >= 0 ? classesState[mergedIdx] : selected) };
-                const wroteField = (key) => Object.prototype.hasOwnProperty.call(patch, key);
-                if (wroteField("name")) mergedItem.name = name;
-                if (wroteField("status")) mergedItem.status = finalStatus;
-                if (wroteField("payment_status")) mergedItem.paymentStatus = paymentStatus;
-                if (wroteField("date")) mergedItem.startDate = startDate;
-                if (wroteField("time")) mergedItem.startTime = startTime;
-                if (wroteField("location")) mergedItem.location = location;
-                if (wroteField("type")) mergedItem.type = type;
-                if (wroteField("mentors")) mergedItem.mentors = mentors;
-                if (wroteField("supervisors")) {
-                    mergedItem.supervisors = supervisors;
-                    mergedItem.supervisor = supervisor;
-                }
-                if (wroteField("admins")) mergedItem.admins = admins;
-                if (wroteField("treasurers")) mergedItem.treasurers = treasurers;
-                if (wroteField("class_links")) {
-                    mergedItem.classLinks = classLinks;
-                    mergedItem.groupLink = waGroupLink;
-                    mergedItem.videoClassLink = videoClassLink;
-                }
-                if (wroteField("meeting_done")) mergedItem.meetingDone = meetingDone;
-                if (wroteField("meeting_total")) mergedItem.meetingTotal = meetingTotal;
-                if (wroteField("comment")) {
-                    mergedItem.comments = comments;
-                    mergedItem.comment = comment;
-                }
-                if (mergedIdx >= 0) classesState[mergedIdx] = mergedItem;
+                classesState[idx] = {
+                    ...selected,
+                    name,
+                    status: finalStatus,
+                    paymentStatus,
+                    startDate,
+                    startTime,
+                    location,
+                    type,
+                    mentors,
+                    supervisor,
+                    supervisors,
+                    admins,
+                    treasurers,
+                    classLinks,
+                    groupLink: waGroupLink,
+                    videoClassLink: videoClassLink,
+                    meetingDone,
+                    meetingTotal,
+                    comments,
+                    comment
+                };
                 if (changeEntries.length) {
-                    await logScheduleChange(mergedItem, prevDate, startDate, "detail_modal", changeEntries);
+                    await logScheduleChange(classesState[idx], prevDate, startDate, "detail_modal", changeEntries);
                 }
                 renderCalendar(applyFilters());
-                openDetailModal(selected.docId || selected.id);
+                openDetailModal(selected.id);
                 setDetailEditMode(false);
                 showToast("Detail kelas berhasil diperbarui", "success");
             } catch (e) {
@@ -2596,29 +2586,26 @@ const status = next.status || "Soon";
         async function persistDateChange(c, dateStr) {
             if (!c || !c.docId) return;
             await updateDoc(doc(db, getClassSourceCollection(c), c.docId), {
-                ...buildDatePatch(dateStr),
+                date: dateStr,
+                start_date: dateStr,
+                startDate: dateStr,
                 updatedAt: serverTimestamp()
             });
         }
 
         async function moveClassToDate(classId, targetDate) {
-            const idx = findClassIndexById(classId);
+            const idx = classesState.findIndex(c => c.id === classId);
             if (idx < 0) return;
             const selected = classesState[idx];
             const prevDate = selected.startDate || "-";
-            classesState[idx] = { ...classesState[idx], startDate: targetDate };
+            classesState[idx] = { ...selected, startDate: targetDate };
             renderCalendar(applyFilters());
             try {
-                await persistDateChange(selected, targetDate);
-                await logScheduleChange(selected, prevDate, targetDate, "calendar_drag");
+                await persistDateChange(classesState[idx], targetDate);
+                await logScheduleChange(classesState[idx], prevDate, targetDate, "calendar_drag");
                 showToast((selected.name || "Class") + " dipindah dari " + prevDate + " ke " + targetDate, "success");
             } catch (e) {
-                // A snapshot may have replaced classesState while saving, so
-                // resolve the row again before reverting the optimistic move.
-                const revertIdx = findClassIndexById(selected.docId);
-                if (revertIdx >= 0) {
-                    classesState[revertIdx] = { ...classesState[revertIdx], startDate: prevDate === "-" ? "" : prevDate };
-                }
+                classesState[idx] = { ...selected, startDate: prevDate === "-" ? "" : prevDate };
                 renderCalendar(applyFilters());
                 showToast("Gagal mengubah tanggal class", "error");
             }
@@ -2673,18 +2660,18 @@ const status = next.status || "Soon";
                 const card = document.createElement("div");
                 card.className = "cal-card " + getCalCardClass(c.status);
                 card.draggable = true;
-                card.dataset.classId = c.docId || c.id;
+                card.dataset.classId = c.id;
                 card.dataset.docId = c.docId || "";
                 card.title = "Drag untuk pindahkan tanggal start";
                 card.addEventListener("dragstart", () => {
-                    dragClassId = c.docId || c.id;
+                    dragClassId = c.id;
                 });
                 card.addEventListener("dragend", () => {
                     dragClassId = null;
                 });
                 card.addEventListener("click", () => {
                     if (Date.now() - lastDropAt < 250) return;
-                    openDetailModal(c.docId || c.id);
+                    openDetailModal(c.id);
                 });
 
                 const title = document.createElement("div");
@@ -3080,8 +3067,7 @@ const status = next.status || "Soon";
             await loadUsersForSupervisorDropdown();
             await loadMentorsForDropdown();
 
-            // Realtime listener keeps the calendar in sync with Firestore so a
-            // long-open tab can never save values that were overwritten remotely.
+            // Memuat data sekali saat halaman dibuka menggunakan getDocs
             await startRealtimeSync();
         }
 
@@ -3094,17 +3080,23 @@ const status = next.status || "Soon";
             if (badgeContainer) createSyncBadge(badgeContainer);
             updateSyncBadge("syncing");
 
-            // docId-keyed map of the class_planning collection
+            // docId-keyed maps for merging both collections
             const planningDocs = new Map();
+            const availabilityDocs = new Map();
 
             function rebuildClassesState() {
-                classesState = Array.from(planningDocs.values());
+                const merged = [];
+                const seenIds = new Set();
+                planningDocs.forEach((c) => {
+                    merged.push(c);
+                    if (c.id) seenIds.add(String(c.id));
+                });
+                classesState = merged;
             }
 
-            function scheduleRerender(newDocIds, changedDocIds) {
+            function scheduleRerender(newDocIds) {
                 updateSyncBadge("syncing");
                 const docIdsToHighlight = newDocIds ? [...newDocIds] : [];
-                const changed = changedDocIds ? new Set(changedDocIds) : null;
                 scheduleRender(() => {
                     rebuildClassesState();
                     renderCalendar(applyFilters());
@@ -3112,48 +3104,19 @@ const status = next.status || "Soon";
                         highlightNewCards(docIdsToHighlight);
                     }
                     updateSyncBadge("live");
-                    // Refresh an open detail modal only when that class actually
-                    // changed remotely, and never while the user is editing it.
-                    if (!currentDetailClassId) return;
-                    const current = findClassById(currentDetailClassId);
-                    if (!current) {
-                        closeDetailModal();
-                        return;
-                    }
-                    if (detailEditEnabled) return;
-                    if (changed && !changed.has(current.docId)) return;
-                    openDetailModal(current.docId || current.id);
                 });
             }
 
             try {
-                const isInitialSnapshot = !_initialLoadDone;
-                _unsubPlanning = onSnapshot(
-                    collection(db, CLASS_SOURCE_PLANNING),
-                    (snap) => {
-                        const addedIds = [];
-                        const changedIds = [];
-                        snap.docChanges().forEach((change) => {
-                            const docId = change.doc.id;
-                            if (change.type === "removed") {
-                                planningDocs.delete(docId);
-                                changedIds.push(docId);
-                                return;
-                            }
-                            planningDocs.set(docId, mapAvailabilityDocToClass(change.doc, CLASS_SOURCE_PLANNING));
-                            changedIds.push(docId);
-                            if (change.type === "added" && !isInitialSnapshot) {
-                                addedIds.push(docId);
-                            }
-                        });
-                        _initialLoadDone = true;
-                        scheduleRerender(addedIds, changedIds);
-                    },
-                    (error) => {
-                        console.error("Error watching classes:", error);
-                        updateSyncBadge("offline");
-                    }
-                );
+                const planningSnap = await getDocs(collection(db, CLASS_SOURCE_PLANNING));
+
+                planningSnap.forEach((doc) => {
+                    const item = mapAvailabilityDocToClass(doc, CLASS_SOURCE_PLANNING);
+                    planningDocs.set(doc.id, item);
+                });
+
+                _initialLoadDone = true;
+                scheduleRerender([]);
             } catch (error) {
                 console.error("Error fetching classes:", error);
                 updateSyncBadge("offline");
